@@ -36,7 +36,6 @@ from pyannote.audio import Audio
 from pyannote.audio.core.inference import BaseInference
 from pyannote.audio.core.io import AudioFile
 from pyannote.audio.core.model import Model
-from pyannote.audio.telemetry import track_pipeline_apply, track_pipeline_init
 from pyannote.audio.utils.dependencies import check_dependencies
 from pyannote.audio.utils.hf_hub import AssetFileName, download_from_hf_hub
 from pyannote.audio.utils.reproducibility import fix_reproducibility
@@ -231,7 +230,7 @@ class Pipeline(_Pipeline):
 
         # check that dependencies are available (in their required version)
         dependencies: dict[str, str] = config.get("dependencies", dict())
-        check_dependencies(dependencies, "Pipeline")
+        # check_dependencies(dependencies, "Pipeline")
 
         # initialize pipeline
         pipeline_name = config["pipeline"]["name"]
@@ -246,7 +245,6 @@ class Pipeline(_Pipeline):
         # save pipeline origin (HF, local, etc) and class name as attributes for telemetry purposes
         pipeline._otel_origin = otel_origin
         pipeline._otel_name = pipeline_name
-        track_pipeline_init(pipeline)
 
         # freeze  parameters
         if "freeze" in config:
@@ -434,10 +432,6 @@ class Pipeline(_Pipeline):
 
         if hasattr(self, "preprocessors"):
             file = ProtocolFile(file, lazy=self.preprocessors)
-
-        # send file duration to telemetry as well as
-        # requested number of speakers in case of diarization
-        track_pipeline_apply(self, file, **kwargs)
 
         return self.apply(file, **kwargs)
 

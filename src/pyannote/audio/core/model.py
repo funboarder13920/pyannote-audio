@@ -46,8 +46,6 @@ from pyannote.audio.core.task import (
     Task,
     UnknownSpecificationsError,
 )
-from pyannote.audio.telemetry import track_model_init
-from pyannote.audio.utils.dependencies import check_dependencies
 from pyannote.audio.utils.hf_hub import AssetFileName, download_from_hf_hub
 from pyannote.audio.utils.multi_task import map_with_specifications
 from pyannote.core import SlidingWindow
@@ -603,7 +601,7 @@ class Model(lightning.LightningModule):
 
         # check that the checkpoint is compatible with the current version
         versions = loaded_checkpoint["pyannote.audio"]["versions"]
-        check_dependencies({"pyannote.audio": versions["pyannote.audio"]}, "Model")
+        # check_dependencies({"pyannote.audio": versions["pyannote.audio"]}, "Model")
 
         # obtain model class from the checkpoint
         module_name: str = loaded_checkpoint["pyannote.audio"]["architecture"]["module"]
@@ -646,6 +644,6 @@ class Model(lightning.LightningModule):
 
         # save model origin (HF, local, etc) as attribute for telemetry purposes
         model._otel_origin = otel_origin
-        track_model_init(model)
+        # track_model_init(model)
 
         return model
